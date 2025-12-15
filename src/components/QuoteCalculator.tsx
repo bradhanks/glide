@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { MapPinIcon, ChevronRightIcon, ChevronLeftIcon, CheckIcon } from '@heroicons/react/20/solid'
-import { usePropertyLookup } from '@/hooks/usePropertyLookup'
+import { useAddressLookup } from '@/hooks/useAddressLookup'
+import { useSearchParams } from 'next/navigation'
 
 // Pricing configuration
 const PRICE_PER_WINDOW = 8
@@ -44,6 +45,7 @@ const REFERRAL_OPTIONS = [
 
 interface QuoteCalculatorProps {
   onSubmit?: (data: QuoteData) => void
+  initialAddress?: string
 }
 
 interface QuoteData {
@@ -63,9 +65,10 @@ interface QuoteData {
   hearAbout: string
 }
 
-export function QuoteCalculator({ onSubmit }: QuoteCalculatorProps) {
+export function QuoteCalculator({ onSubmit, initialAddress }: QuoteCalculatorProps) {
+  const searchParams = useSearchParams()
   const [currentStep, setCurrentStep] = useState(1)
-  const [address, setAddress] = useState('')
+  const [address, setAddress] = useState(initialAddress ?? '')
   const [city, setCity] = useState('')
   const [state, setState] = useState('')
   const [zip, setZip] = useState('')
@@ -86,7 +89,29 @@ export function QuoteCalculator({ onSubmit }: QuoteCalculatorProps) {
   const [lookupConfidence, setLookupConfidence] = useState<'high' | 'medium' | 'low'>('low')
 
   // Property lookup hook
-  const { lookup, result: propertyResult, isLoading: isLookingUp } = usePropertyLookup()
+  const { isLookingUp } = useAddressLookup({
+    address,
+    propertyTypes: PROPERTY_TYPES,
+    setCity,
+    setState,
+    setZip,
+    setPropertyType,
+    setHomeSize,
+    setWindowCount,
+    setSliderMin,
+    setSliderMax,
+    setPropertyDetected,
+    setSqft,
+    setLookupConfidence,
+  })
+
+  // Prefill address from query string if provided (e.g., ?address=123 Main St)
+  useEffect(() => {
+    const prefill = searchParams.get('address') || searchParams.get('addr')
+    if (prefill && !address) {
+      setAddress(prefill)
+    }
+  }, [address, searchParams])
 
   // Calculate prices
   const basePrice = windowCount * PRICE_PER_WINDOW
@@ -96,93 +121,6 @@ export function QuoteCalculator({ onSubmit }: QuoteCalculatorProps) {
   }, 0)
   const totalPrice = basePrice + addonsTotal
 
-  // Lookup property when address changes
-  const handleAddressLookup = useCallback(async (addr: string) => {
-    if (addr.length < 10) return
-
-    const result = await lookup(addr)
-
-    if (result?.success) {
-      // Update address fields
-      if (result.address.city) setCity(result.address.city)
-      if (result.address.state) setState(result.address.state)
-      if (result.address.zip) setZip(result.address.zip)
-
-      // Map property type
-      const typeMap: Record<string, typeof PROPERTY_TYPES[number]> = {
-        'residential': PROPERTY_TYPES[0],
-        'multi-family': PROPERTY_TYPES[2],
-        'commercial': PROPERTY_TYPES[3],
-      }
-
-      if (result.property.subType?.toLowerCase().includes('townhouse')) {
-        setPropertyType(PROPERTY_TYPES[1])
-      } else {
-        setPropertyType(typeMap[result.property.type] || PROPERTY_TYPES[0])
-      }
-
-      // Set square footage if available
-      if (result.property.squareFeet) {
-        setSqft(result.property.squareFeet)
-
-        // Auto-select home size based on sqft
-        if (result.property.squareFeet < 1500) {
-          setHomeSize('small')
-        } else if (result.property.squareFeet < 2500) {
-          setHomeSize('medium')
-        } else if (result.property.squareFeet < 4000) {
-          setHomeSize('large')
-        } else {
-          setHomeSize('xlarge')
-        }
-      }
-
-      // Set window count from API estimate
-      if (result.windowEstimate) {
-        setWindowCount(result.windowEstimate.count)
-        setLookupConfidence(result.windowEstimate.confidence)
-
-        // Adjust slider range based on estimate
-        const estimate = result.windowEstimate.count
-        setSliderMin(Math.max(10, Math.floor(estimate * 0.5)))
-        setSliderMax(Math.min(200, Math.ceil(estimate * 1.5)))
-      }
-
-      setPropertyDetected(true)
-    }
-  }, [lookup])
-
-  // Debounced address lookup
-  useEffect(() => {
-    if (address.length > 10) {
-      const timer = setTimeout(() => {
-        handleAddressLookup(address)
-      }, 1000)
-
-      return () => clearTimeout(timer)
-    } else if (address.length > 5) {
-      // Fallback to simple heuristics for short addresses
-      const timer = setTimeout(() => {
-        const lowerAddr = address.toLowerCase()
-        let detected = PROPERTY_TYPES[0]
-
-        if (lowerAddr.includes('apt') || lowerAddr.includes('apartment') || lowerAddr.includes('#') || lowerAddr.includes('unit')) {
-          detected = PROPERTY_TYPES[2]
-        } else if (lowerAddr.includes('suite') || lowerAddr.includes('office') || lowerAddr.includes('plaza') || lowerAddr.includes('center')) {
-          detected = PROPERTY_TYPES[3]
-        } else if (lowerAddr.includes('townhouse') || lowerAddr.includes('townhome')) {
-          detected = PROPERTY_TYPES[1]
-        }
-
-        setPropertyType(detected)
-        setPropertyDetected(true)
-      }, 800)
-
-      return () => clearTimeout(timer)
-    } else {
-      setPropertyDetected(false)
-    }
-  }, [address, handleAddressLookup])
 
   const cyclePropertyType = () => {
     const currentIndex = PROPERTY_TYPES.findIndex((t) => t.name === propertyType.name)

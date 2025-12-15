@@ -7,6 +7,15 @@ export const metadata: Metadata = {
     'Get an instant quote for professional window cleaning services. Enter your address and home size to see your price in seconds.',
 }
 
-export default function QuotePage() {
-  return <QuoteCalculator />
+type QuotePageProps = {
+  searchParams?: Promise<{
+    address?: string
+    addr?: string
+  }>
+}
+
+export default async function QuotePage({ searchParams }: QuotePageProps) {
+  const params = await searchParams
+  const initialAddress = params?.address ?? params?.addr ?? ''
+  return <QuoteCalculator initialAddress={initialAddress} />
 }

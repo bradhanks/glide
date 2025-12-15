@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "smoke:address": "node --experimental-fetch ./scripts/smoke-address.ts"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
