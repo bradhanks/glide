@@ -7,13 +7,8 @@ import { Pricing } from '@/components/Pricing'
 import { PrimaryFeatures } from '@/components/PrimaryFeatures'
 import { SecondaryFeatures } from '@/components/SecondaryFeatures'
 import { Testimonials } from '@/components/Testimonials'
-import { createClient } from '@/utils/supa/server'
-import { cookies } from 'next/headers'
 
-export default async function Home() {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
-
+export default function Home() {
   return (
     <>
       <Header />

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@eslint/eslintrc':
+        specifier: ^3.3.3
+        version: 3.3.3
       '@headlessui/react':
         specifier: ^2.2.6
         version: 2.2.9(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
