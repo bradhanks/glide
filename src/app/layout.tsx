@@ -46,6 +46,17 @@ export default function RootLayout({
         outfit.variable,
       )}
     >
+       <head>
+        <link
+          href="https://cdn.prod.website-files.com/63a2421f0a677e57265c643e/63a2421f0a677e99405c64f3_Untitled%20design%20(1).png"
+          rel="shortcut icon"
+          type="image/x-icon"
+        />
+        <link
+          href="https://cdn.prod.website-files.com/63a2421f0a677e57265c643e/678ffab63c75df94333233c7_Glide%20Logo%20Webclip.png"
+          rel="apple-touch-icon"
+        />
+      </head>
       <body className="flex h-full flex-col">{children}</body>
     </html>
   )

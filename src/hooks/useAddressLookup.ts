@@ -44,11 +44,13 @@ export function useAddressLookup({
   const MIN_ADDRESS_LENGTH = 5
 
   const handleAddressLookup = useCallback(async (addr: string) => {
-    if (addr.length < 10) return
-
     const result = await lookup(addr)
 
     if (result?.success) {
+      if (typeof document !== 'undefined' && result.address.placeId) {
+        document.cookie = `placeId=${encodeURIComponent(result.address.placeId)}; Path=/; Max-Age=${7 * 24 * 60 * 60}`
+      }
+
       if (result.address.city) setCity(result.address.city)
       if (result.address.state) setState(result.address.state)
       if (result.address.zip) setZip(result.address.zip)
@@ -114,33 +116,11 @@ export function useAddressLookup({
       return
     }
 
-    if (trimmed.length > 10) {
-      const timer = setTimeout(() => {
-        handleAddressLookup(trimmed)
-      }, 1000)
+    const timer = setTimeout(() => {
+      handleAddressLookup(trimmed)
+    }, trimmed.length >= 10 ? 700 : 900)
 
-      return () => clearTimeout(timer)
-    } else if (trimmed.length > 5) {
-      const timer = setTimeout(() => {
-        const lowerAddr = trimmed.toLowerCase()
-        let detected = propertyTypes[0]
-
-        if (lowerAddr.includes('apt') || lowerAddr.includes('apartment') || lowerAddr.includes('#') || lowerAddr.includes('unit')) {
-          detected = propertyTypes[2]
-        } else if (lowerAddr.includes('suite') || lowerAddr.includes('office') || lowerAddr.includes('plaza') || lowerAddr.includes('center')) {
-          detected = propertyTypes[3]
-        } else if (lowerAddr.includes('townhouse') || lowerAddr.includes('townhome')) {
-          detected = propertyTypes[1]
-        }
-
-        setPropertyType(detected)
-        setPropertyDetected(true)
-      }, 800)
-
-      return () => clearTimeout(timer)
-    } else {
-      setPropertyDetected(false)
-    }
+    return () => clearTimeout(timer)
   }, [address, handleAddressLookup, propertyTypes, setPropertyDetected, setPropertyType])
 
   return { isLookingUp: isLoading }

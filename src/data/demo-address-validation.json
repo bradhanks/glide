@@ -1,0 +1,92 @@
+{
+  "status": "success",
+  "result": {
+    "verdict": {
+      "inputGranularity": "PREMISE",
+      "validationGranularity": "PREMISE",
+      "geocodeGranularity": "PREMISE",
+      "addressComplete": true,
+      "hasInferredComponents": true,
+      "possibleNextAction": "ACCEPT"
+    },
+    "address": {
+      "formattedAddress": "8195 N 9550 W, Lehi, UT 84043, USA",
+      "postalAddress": {
+        "regionCode": "US",
+        "languageCode": "en",
+        "postalCode": "84043",
+        "administrativeArea": "UT",
+        "locality": "Lehi",
+        "addressLines": [
+          "8195 N 9550 W"
+        ]
+      },
+      "addressComponents": [
+        {
+          "componentName": {
+            "text": "8195"
+          },
+          "componentType": "street_number",
+          "confirmationLevel": "CONFIRMED"
+        },
+        {
+          "componentName": {
+            "text": "N 9550 W"
+          },
+          "componentType": "route",
+          "confirmationLevel": "CONFIRMED"
+        },
+        {
+          "componentName": {
+            "text": "Lehi",
+            "languageCode": "en"
+          },
+          "componentType": "locality",
+          "confirmationLevel": "CONFIRMED"
+        },
+        {
+          "componentName": {
+            "text": "UT",
+            "languageCode": "en"
+          },
+          "componentType": "administrative_area_level_1",
+          "confirmationLevel": "CONFIRMED"
+        },
+        {
+          "componentName": {
+            "text": "USA",
+            "languageCode": "en"
+          },
+          "componentType": "country",
+          "confirmationLevel": "CONFIRMED",
+          "inferred": true
+        },
+        {
+          "componentName": {
+            "text": "84043"
+          },
+          "componentType": "postal_code",
+          "confirmationLevel": "CONFIRMED",
+          "inferred": true
+        }
+      ]
+    },
+    "geocode": {
+      "location": {
+        "latitude": 40.4064,
+        "longitude": -111.8841
+      },
+      "placeId": "demo-lehi-8195-9550",
+      "placeTypes": [
+        "premise"
+      ]
+    },
+    "metadata": {
+      "business": false,
+      "poBox": false,
+      "residential": true
+    }
+  },
+  "responseId": "demo-static-lehi-8195-9550"
+}
+

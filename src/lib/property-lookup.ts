@@ -23,6 +23,7 @@ export interface PropertyLookupResult {
     zip: string
     lat?: number
     lng?: number
+    placeId?: string
   }
   property: {
     type: 'residential' | 'commercial' | 'multi-family' | 'unknown'
